@@ -9,10 +9,19 @@
     ENGINE: "cc_search_engine_v1",
     POMODORO: "cc_pomodoro_v1",
     CACHE: "cc_github_cache_v1",
+    VIEW: "cc_active_view_v1",
   };
 
   const CACHE_TTL_MS = 5 * 60 * 1000;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // 326.73
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+
+  const VIEW_TITLES = {
+    overview: "Dashboard",
+    repos: "GitHub Ops",
+    shorts: "Shorts Studio",
+    etf: "ETF Analyzer",
+    workspace: "Focus & Notes",
+  };
 
   const DEFAULT_SETTINGS = {
     owner: "BharatB427",
@@ -27,7 +36,7 @@
     { label: "ETF Actions", url: "https://github.com/BharatB427/etf-analyzer/actions", badge: "ETF" },
     { label: "AgentTollbooth", url: "https://github.com/BharatB427/agent-tollbooth", badge: "AT" },
     { label: "YouTube Studio", url: "https://studio.youtube.com", badge: "YT" },
-    { label: "Local Tollbooth Docs", url: "http://localhost:8000/docs", badge: "API" },
+    { label: "Tollbooth Docs", url: "http://localhost:8000/docs", badge: "API" },
     { label: "Gmail", url: "https://mail.google.com", badge: "GM" },
     { label: "Amazon Associates", url: "https://affiliate-program.amazon.com", badge: "AMZ" },
   ];
@@ -87,8 +96,7 @@
     if (mins < 60) return `${mins}m ago`;
     const hrs = Math.floor(mins / 60);
     if (hrs < 24) return `${hrs}h ago`;
-    const days = Math.floor(hrs / 24);
-    return `${days}d ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
   }
 
   function showToast(message) {
@@ -104,6 +112,49 @@
   let shortcuts = readStorage(STORAGE_KEYS.SHORTCUTS, DEFAULT_SHORTCUTS);
   let tasks = readStorage(STORAGE_KEYS.TASKS, []);
   let activeEngine = localStorage.getItem(STORAGE_KEYS.ENGINE) || "google";
+  let activeView = localStorage.getItem(STORAGE_KEYS.VIEW) || "overview";
+
+  // ---------- Sidebar & Navigation ----------
+  function setView(viewName) {
+    if (!VIEW_TITLES[viewName]) viewName = "overview";
+    activeView = viewName;
+    localStorage.setItem(STORAGE_KEYS.VIEW, viewName);
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.view === viewName);
+    });
+    document.querySelectorAll(".view-section").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === `view-${viewName}`);
+    });
+    document.getElementById("page-crumb").textContent = VIEW_TITLES[viewName];
+
+    // Close mobile sidebar if open
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebar-backdrop").classList.add("hidden");
+    updateClock();
+  }
+
+  function initNavigation() {
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => setView(btn.dataset.view));
+    });
+    document.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => setView(btn.dataset.jump));
+    });
+
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    document.getElementById("menu-toggle-btn").addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+      backdrop.classList.toggle("hidden", !sidebar.classList.contains("open"));
+    });
+    backdrop.addEventListener("click", () => {
+      sidebar.classList.remove("open");
+      backdrop.classList.add("hidden");
+    });
+
+    setView(activeView);
+  }
 
   // ---------- Clock & Greeting ----------
   function updateClock() {
@@ -118,52 +169,56 @@
       weekday: "short",
       month: "short",
       day: "numeric",
-      year: "numeric",
     });
 
     const hour = now.getHours();
     const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     const name = (settings.name || "").trim();
-    document.getElementById("greeting-text").textContent = name ? `${part}, ${name}` : part;
+    const greeting = name ? `${part}, ${name}` : part;
+    document.getElementById("page-heading").textContent =
+      activeView === "overview" ? greeting : VIEW_TITLES[activeView];
   }
 
   // ---------- Search ----------
   function initSearch() {
     const form = document.getElementById("search-form");
+    const select = document.getElementById("search-engine-select");
     const input = document.getElementById("search-input");
-    const pills = document.querySelectorAll(".engine-pill");
 
-    function setEngine(engine) {
-      if (!SEARCH_ENGINES[engine]) return;
-      activeEngine = engine;
-      localStorage.setItem(STORAGE_KEYS.ENGINE, engine);
-      pills.forEach((btn) => btn.classList.toggle("active", btn.dataset.engine === engine));
-    }
-
-    setEngine(activeEngine);
-
-    pills.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setEngine(btn.dataset.engine);
-        input.focus();
-      });
+    if (SEARCH_ENGINES[activeEngine]) select.value = activeEngine;
+    select.addEventListener("change", () => {
+      activeEngine = select.value;
+      localStorage.setItem(STORAGE_KEYS.ENGINE, activeEngine);
+      input.focus();
     });
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const q = input.value.trim();
       if (!q) return;
-      const directUrl = safeUrl(q.includes("://") ? q : (q.includes(".") && !q.includes(" ") ? `https://${q}` : ""));
+      const directUrl = safeUrl(
+        q.includes("://") ? q : q.includes(".") && !q.includes(" ") ? `https://${q}` : ""
+      );
       if (directUrl && !q.includes(" ")) {
         window.open(directUrl, "_blank", "noopener");
       } else {
-        window.open(SEARCH_ENGINES[activeEngine](q), "_blank", "noopener");
+        window.open((SEARCH_ENGINES[activeEngine] || SEARCH_ENGINES.google)(q), "_blank", "noopener");
       }
       input.value = "";
     });
   }
 
   // ---------- Focus / Pomodoro Timer ----------
+  function getTodayPomodoro() {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let pomoStats = readStorage(STORAGE_KEYS.POMODORO, { date: todayKey, count: 0 });
+    if (pomoStats.date !== todayKey) {
+      pomoStats = { date: todayKey, count: 0 };
+      writeStorage(STORAGE_KEYS.POMODORO, pomoStats);
+    }
+    return pomoStats;
+  }
+
   function initTimer() {
     const clockEl = document.getElementById("timer-clock");
     const stateEl = document.getElementById("timer-state-label");
@@ -173,13 +228,7 @@
     const countEl = document.getElementById("pomodoro-count");
     const modeBtns = document.querySelectorAll(".mode-btn");
 
-    const todayKey = new Date().toISOString().slice(0, 10);
-    let pomoStats = readStorage(STORAGE_KEYS.POMODORO, { date: todayKey, count: 0 });
-    if (pomoStats.date !== todayKey) {
-      pomoStats = { date: todayKey, count: 0 };
-      writeStorage(STORAGE_KEYS.POMODORO, pomoStats);
-    }
-
+    let pomoStats = getTodayPomodoro();
     let mode = "focus";
     let totalSeconds = 25 * 60;
     let remaining = totalSeconds;
@@ -214,7 +263,9 @@
       clockEl.textContent = `${m}:${s}`;
       const progress = totalSeconds > 0 ? (totalSeconds - remaining) / totalSeconds : 0;
       ringEl.style.strokeDashoffset = String(RING_CIRCUMFERENCE * progress);
-      countEl.textContent = `${pomoStats.count} session${pomoStats.count === 1 ? "" : "s"}`;
+      const label = `${pomoStats.count} session${pomoStats.count === 1 ? "" : "s"} completed today`;
+      countEl.textContent = label;
+      document.getElementById("kpi-focus-sub").textContent = label;
     }
 
     function stopTimer(label) {
@@ -307,8 +358,7 @@
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const idx = Number(btn.dataset.delIdx);
-        shortcuts.splice(idx, 1);
+        shortcuts.splice(Number(btn.dataset.delIdx), 1);
         writeStorage(STORAGE_KEYS.SHORTCUTS, shortcuts);
         renderShortcuts();
       });
@@ -343,6 +393,12 @@
   }
 
   // ---------- Scratchpad & Tasks ----------
+  function updateTaskKpi() {
+    const openCount = tasks.filter((t) => !t.done).length;
+    document.getElementById("kpi-tasks").textContent = String(openCount);
+    document.getElementById("task-counter").textContent = `${openCount} open task${openCount === 1 ? "" : "s"}`;
+  }
+
   function initNotesAndTasks() {
     const tabBtns = document.querySelectorAll(".tab-btn");
     const panels = {
@@ -365,13 +421,11 @@
     const taskForm = document.getElementById("task-form");
     const taskInput = document.getElementById("task-input");
     const taskList = document.getElementById("task-list");
-    const taskCounter = document.getElementById("task-counter");
 
     function renderTasks() {
-      const openCount = tasks.filter((t) => !t.done).length;
-      taskCounter.textContent = `${openCount} open`;
+      updateTaskKpi();
       if (tasks.length === 0) {
-        taskList.innerHTML = `<li class="muted-note">No tasks yet.</li>`;
+        taskList.innerHTML = `<li class="m-sub">No tasks yet.</li>`;
         return;
       }
       taskList.innerHTML = tasks
@@ -387,8 +441,7 @@
 
       taskList.querySelectorAll("[data-task-toggle]").forEach((cb) => {
         cb.addEventListener("change", () => {
-          const idx = Number(cb.dataset.taskToggle);
-          tasks[idx].done = cb.checked;
+          tasks[Number(cb.dataset.taskToggle)].done = cb.checked;
           writeStorage(STORAGE_KEYS.TASKS, tasks);
           renderTasks();
         });
@@ -436,7 +489,7 @@
     document.getElementById("copy-pad-btn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pad.value);
-        showToast("Scratchpad copied to clipboard.");
+        showToast("Scratchpad copied.");
       } catch (_) {
         showToast("Clipboard copy blocked by browser.");
       }
@@ -448,9 +501,7 @@
   // ---------- GitHub API & Raw Data ----------
   function ghHeaders(extra = {}) {
     const h = { Accept: "application/vnd.github+json", ...extra };
-    if (settings.token) {
-      h.Authorization = `Bearer ${settings.token}`;
-    }
+    if (settings.token) h.Authorization = `Bearer ${settings.token}`;
     return h;
   }
 
@@ -488,7 +539,6 @@
       repo,
       ok: repoRes.status === "fulfilled",
       errorStatus: repoRes.status === "rejected" ? repoRes.reason?.status : null,
-      meta: repoRes.status === "fulfilled" ? repoRes.value : null,
       latestRun: runsRes.status === "fulfilled" ? runsRes.value?.workflow_runs?.[0] || null : null,
       latestCommit: commitsRes.status === "fulfilled" ? commitsRes.value?.[0] || null : null,
     };
@@ -507,15 +557,58 @@
   }
 
   function renderRepos(repoSummaries) {
-    const container = document.getElementById("repos-list");
-    document.getElementById("gh-owner-badge").textContent = `@${settings.owner}`;
+    document.getElementById("sidebar-owner").textContent = `@${settings.owner}`;
+    document.getElementById("gh-owner-label").textContent = `@${settings.owner}`;
+
+    const tbody = document.getElementById("overview-repos-tbody");
+    const cardsGrid = document.getElementById("repos-cards-grid");
 
     if (!repoSummaries || repoSummaries.length === 0) {
-      container.innerHTML = `<div class="skeleton-card">No repositories configured.</div>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="muted-cell">No repositories configured.</td></tr>`;
+      cardsGrid.innerHTML = `<p class="m-sub">No repositories configured.</p>`;
       return;
     }
 
-    container.innerHTML = repoSummaries
+    const withRuns = repoSummaries.filter((r) => r.ok && r.latestRun);
+    const passing = withRuns.filter((r) => r.latestRun.conclusion === "success").length;
+    document.getElementById("kpi-workflows").textContent = withRuns.length
+      ? `${passing}/${withRuns.length}`
+      : `${repoSummaries.filter((r) => r.ok).length} repos`;
+    document.getElementById("kpi-workflows-sub").textContent = `${repoSummaries.length} monitored repositories`;
+
+    tbody.innerHTML = repoSummaries
+      .map((item) => {
+        const repoUrl = `https://github.com/${encodeURIComponent(settings.owner)}/${encodeURIComponent(item.repo)}`;
+        if (!item.ok) {
+          return `
+            <tr>
+              <td><a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(item.repo)}</a></td>
+              <td class="m-sub">${item.errorStatus === 404 ? "Private / Not found" : "Offline"}</td>
+              <td><span class="status-badge neutral">OFFLINE</span></td>
+              <td class="m-sub">—</td>
+            </tr>
+          `;
+        }
+        const badge = mapRunBadge(item.latestRun);
+        const wfName = item.latestRun ? item.latestRun.name : "No workflows";
+        const wfTime = item.latestRun
+          ? relativeTime(item.latestRun.updated_at || item.latestRun.created_at)
+          : item.latestCommit?.commit?.author?.date
+          ? relativeTime(item.latestCommit.commit.author.date)
+          : "—";
+
+        return `
+          <tr>
+            <td><a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(item.repo)}</a></td>
+            <td>${escapeHtml(wfName)}</td>
+            <td><span class="status-badge ${badge.cls}">${escapeHtml(badge.text)}</span></td>
+            <td class="m-sub">${escapeHtml(wfTime)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    cardsGrid.innerHTML = repoSummaries
       .map((item) => {
         const repoUrl = `https://github.com/${encodeURIComponent(settings.owner)}/${encodeURIComponent(item.repo)}`;
         if (!item.ok) {
@@ -523,15 +616,15 @@
             item.errorStatus === 404
               ? "Private or not found (add PAT in Settings)"
               : item.errorStatus === 403
-              ? "GitHub API rate limit reached (add PAT)"
+              ? "API rate limit reached (add PAT)"
               : "Could not reach GitHub API";
           return `
-            <div class="repo-tile">
-              <div class="repo-top">
-                <a class="repo-name" href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(item.repo)}</a>
+            <div class="repo-detail-card">
+              <div class="repo-detail-top">
+                <a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(item.repo)}</a>
                 <span class="status-badge neutral">OFFLINE</span>
               </div>
-              <div class="muted-note">${escapeHtml(msg)}</div>
+              <p class="m-sub">${escapeHtml(msg)}</p>
             </div>
           `;
         }
@@ -540,23 +633,23 @@
         const wfName = item.latestRun ? item.latestRun.name : "No workflows";
         const wfUrl = item.latestRun ? item.latestRun.html_url : `${repoUrl}/actions`;
         const wfTime = item.latestRun ? relativeTime(item.latestRun.updated_at || item.latestRun.created_at) : "—";
-
         const commitMsg = item.latestCommit?.commit?.message?.split("\n")[0] || "No recent commit";
         const commitTime = item.latestCommit?.commit?.author?.date
           ? relativeTime(item.latestCommit.commit.author.date)
           : "";
 
         return `
-          <div class="repo-tile">
-            <div class="repo-top">
-              <a class="repo-name" href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(item.repo)}</a>
+          <div class="repo-detail-card">
+            <div class="repo-detail-top">
+              <a href="${repoUrl}" target="_blank" rel="noopener">${escapeHtml(item.repo)}</a>
               <span class="status-badge ${badge.cls}">${escapeHtml(badge.text)}</span>
             </div>
-            <div class="repo-wf">
-              <a href="${escapeHtml(wfUrl)}" target="_blank" rel="noopener" title="${escapeHtml(wfName)}">${escapeHtml(wfName)}</a>
-              <span>${escapeHtml(wfTime)}</span>
+            <div class="repo-detail-meta">
+              <a href="${escapeHtml(wfUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">
+                ${escapeHtml(wfName)} · ${escapeHtml(wfTime)} ↗
+              </a>
             </div>
-            <div class="repo-commit" title="${escapeHtml(commitMsg)}">
+            <div class="repo-detail-commit" title="${escapeHtml(commitMsg)}">
               ${escapeHtml(commitTime ? `${commitTime} · ` : "")}${escapeHtml(commitMsg)}
             </div>
           </div>
@@ -570,18 +663,21 @@
     document.getElementById("shorts-actions-link").href =
       `https://github.com/${encodeURIComponent(owner)}/viral-shorts-generator/actions`;
 
-    document.getElementById("shorts-total").textContent =
-      history?.total_videos_tracked ?? "—";
-    document.getElementById("shorts-topics").textContent =
-      Array.isArray(history?.used_topics) ? history.used_topics.length : "—";
-    document.getElementById("shorts-media").textContent =
-      Array.isArray(history?.used_media_hashes) ? history.used_media_hashes.length : "—";
+    const total = history?.total_videos_tracked ?? "—";
+    const topicsCount = Array.isArray(history?.used_topics) ? history.used_topics.length : "—";
+    document.getElementById("kpi-shorts").textContent = String(total);
+    document.getElementById("kpi-shorts-sub").textContent = `${topicsCount} unique topics locked`;
+
+    document.getElementById("shorts-total").textContent = String(total);
+    document.getElementById("shorts-topics").textContent = String(topicsCount);
+    document.getElementById("shorts-media").textContent = Array.isArray(history?.used_media_hashes)
+      ? String(history.used_media_hashes.length)
+      : "—";
 
     if (affiliates && affiliates.offers) {
       const offerList = Object.values(affiliates.offers);
       const configured = offerList.filter((o) => o && o.url).length;
-      const hasStore = Boolean(affiliates.storefront_url);
-      document.getElementById("shorts-affiliates").textContent = hasStore
+      document.getElementById("shorts-affiliates").textContent = affiliates.storefront_url
         ? `${configured}/${offerList.length}+`
         : `${configured}/${offerList.length}`;
     } else {
@@ -590,8 +686,7 @@
 
     const seriesEl = document.getElementById("series-chips");
     if (series && typeof series === "object") {
-      const entries = Object.entries(series);
-      seriesEl.innerHTML = entries
+      seriesEl.innerHTML = Object.entries(series)
         .map(
           ([name, ep]) => `
           <span class="series-chip">
@@ -601,20 +696,20 @@
         )
         .join("");
     } else {
-      seriesEl.innerHTML = `<span class="muted-note">Unavailable (check repo visibility / PAT)</span>`;
+      seriesEl.innerHTML = `<span class="m-sub">Unavailable</span>`;
     }
 
     const recentEl = document.getElementById("recent-shorts-list");
     const records = Array.isArray(history?.records) ? history.records.slice(-5).reverse() : [];
     if (records.length === 0) {
-      recentEl.innerHTML = `<li class="muted-note">No tracked records found.</li>`;
+      recentEl.innerHTML = `<li class="m-sub">No tracked records found.</li>`;
     } else {
       recentEl.innerHTML = records
         .map(
           (r) => `
-          <li class="compact-item">
-            <span class="compact-item-title" title="${escapeHtml(r.title || r.topic)}">${escapeHtml(r.title || r.topic)}</span>
-            <span class="compact-item-meta">${escapeHtml(relativeTime(r.timestamp))}</span>
+          <li class="clean-item">
+            <span class="clean-item-title" title="${escapeHtml(r.title || r.topic)}">${escapeHtml(r.title || r.topic)}</span>
+            <span class="clean-item-meta">${escapeHtml(relativeTime(r.timestamp))}</span>
           </li>`
         )
         .join("");
@@ -630,12 +725,14 @@
     const banner = document.getElementById("etf-workflow-note");
 
     const positions = portfolio && typeof portfolio === "object" ? Object.values(portfolio) : [];
+    document.getElementById("kpi-etf").textContent = String(positions.length);
     document.getElementById("etf-positions-count").textContent = String(positions.length);
 
     if (positions.length === 0) {
       document.getElementById("etf-total-value").textContent = "$0";
       document.getElementById("etf-total-pnl").textContent = "—";
-      wrap.innerHTML = `<p class="muted-note">portfolio.json is empty (no open tracked positions on GitHub).</p>`;
+      document.getElementById("kpi-etf-sub").textContent = "No open positions tracked";
+      wrap.innerHTML = `<p class="m-sub">portfolio.json is currently empty (no open positions).</p>`;
     } else {
       let totalCost = 0;
       let totalValue = 0;
@@ -667,11 +764,12 @@
       const netPct = totalCost > 0 ? (netPnl / totalCost) * 100 : 0;
       const pnlEl = document.getElementById("etf-total-pnl");
       pnlEl.textContent = `${netPnl >= 0 ? "+" : ""}${netPct.toFixed(1)}%`;
-      pnlEl.className = `kpi-val ${netPnl >= 0 ? "pos-green" : "pos-red"}`;
+      pnlEl.className = netPnl >= 0 ? "pos-green" : "pos-red";
       document.getElementById("etf-total-value").textContent = `$${totalValue.toFixed(0)}`;
+      document.getElementById("kpi-etf-sub").textContent = `$${totalValue.toFixed(0)} invested`;
 
       wrap.innerHTML = `
-        <table class="etf-table">
+        <table class="m-table">
           <thead>
             <tr><th>Ticker</th><th>Shares</th><th>Price</th><th>P&amp;L</th></tr>
           </thead>
@@ -684,11 +782,11 @@
     if (run) {
       const badge = mapRunBadge(run);
       banner.innerHTML = `
-        <span>Latest run: <strong>${escapeHtml(relativeTime(run.updated_at || run.created_at))}</strong></span>
-        <a href="${escapeHtml(run.html_url)}" target="_blank" rel="noopener" class="status-badge ${badge.cls}">${escapeHtml(badge.text)} ↗</a>
+        <span>Latest analysis run: <strong>${escapeHtml(relativeTime(run.updated_at || run.created_at))}</strong></span>
+        <a href="${escapeHtml(run.html_url)}" target="_blank" rel="noopener" class="status-badge ${badge.cls}" style="text-decoration:none;">${escapeHtml(badge.text)} ↗</a>
       `;
     } else {
-      banner.innerHTML = `<span>Daily ETF Analysis runs weekdays 07:00 Berlin</span><a href="https://github.com/${encodeURIComponent(owner)}/etf-analyzer/actions" target="_blank" rel="noopener" class="link-subtle">Open ↗</a>`;
+      banner.innerHTML = `<span>Runs weekdays 07:00 Berlin</span><a href="https://github.com/${encodeURIComponent(owner)}/etf-analyzer/actions" target="_blank" rel="noopener" style="color:var(--blue-light);text-decoration:none;">Actions ↗</a>`;
     }
   }
 
@@ -716,7 +814,7 @@
       showToast(`Triggered ${workflowFile} on ${repo}!`);
       setTimeout(() => syncGitHubData(true), 2500);
     } catch (err) {
-      showToast(`Dispatch failed (${err.message}). Check PAT workflow permissions.`);
+      showToast(`Dispatch failed (${err.message}).`);
     }
   }
 
@@ -790,14 +888,16 @@
     const modal = document.getElementById("settings-modal");
     const form = document.getElementById("settings-form");
 
-    document.getElementById("settings-btn").addEventListener("click", () => {
+    function openSettings() {
       document.getElementById("cfg-owner").value = settings.owner;
       document.getElementById("cfg-repos").value = settings.repos.join(", ");
       document.getElementById("cfg-token").value = settings.token || "";
       document.getElementById("cfg-name").value = settings.name || "";
       modal.showModal();
-    });
+    }
 
+    document.getElementById("settings-btn").addEventListener("click", openSettings);
+    document.getElementById("sidebar-settings-btn").addEventListener("click", openSettings);
     document.getElementById("close-settings-btn").addEventListener("click", () => modal.close());
 
     document.getElementById("reset-defaults-btn").addEventListener("click", () => {
@@ -842,7 +942,7 @@
   function initKeyboardShortcuts() {
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
-      const inInput = tag === "INPUT" || tag === "TEXTAREA";
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "/" && !inInput) {
         e.preventDefault();
         document.getElementById("search-input").focus();
@@ -854,6 +954,7 @@
 
   // ---------- Bootstrap ----------
   function init() {
+    initNavigation();
     updateClock();
     setInterval(updateClock, 1000);
 
@@ -867,6 +968,7 @@
     updateDispatchButtons();
 
     document.getElementById("refresh-btn").addEventListener("click", () => syncGitHubData(true));
+    document.getElementById("repos-refresh-btn").addEventListener("click", () => syncGitHubData(true));
     document.getElementById("dispatch-shorts-btn").addEventListener("click", () =>
       triggerWorkflow("viral-shorts-generator", "daily_short.yml", { count: "1", privacy: "public" })
     );

@@ -3,236 +3,418 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Command Center // BharatB427</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b101b'/%3E%3Cpath d='M8 16h5l3-7 4 14 3-7h3' stroke='%2338bdf8' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Command Center // Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231A73E8'/%3E%3Cpath d='M8 16h5l3-7 4 14 3-7h3' stroke='%23ffffff' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
-  <div class="app-shell">
-    <!-- Top Bar: Clock, Greeting, Search, Controls -->
-    <header class="topbar">
-      <div class="brand-clock">
-        <div class="clock-row">
-          <span id="live-clock" class="clock">00:00</span>
-          <span id="live-seconds" class="seconds">:00</span>
+  <div class="dashboard-layout">
+    <!-- Creative Tim Material-style Floating Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
         </div>
-        <div class="date-greeting">
-          <span id="live-date">Loading date...</span>
-          <span class="dot">•</span>
-          <span id="greeting-text">Command Center</span>
+        <div class="brand-text">
+          <span class="brand-title">Command Center</span>
+          <span class="brand-sub" id="sidebar-owner">@BharatB427</span>
         </div>
       </div>
 
-      <form id="search-form" class="search-wrap" autocomplete="off">
-        <div class="engine-pills" role="group" aria-label="Search engine">
-          <button type="button" class="engine-pill active" data-engine="google" title="Google Search">G</button>
-          <button type="button" class="engine-pill" data-engine="github" title="GitHub Search">GH</button>
-          <button type="button" class="engine-pill" data-engine="youtube" title="YouTube Search">YT</button>
-          <button type="button" class="engine-pill" data-engine="perplexity" title="Perplexity Search">PX</button>
-        </div>
-        <input
-          id="search-input"
-          type="text"
-          placeholder="Search web, repos, or press / to focus..."
-          aria-label="Search query"
-        />
-        <kbd class="kbd-hint">/</kbd>
-      </form>
+      <hr class="sidebar-divider" />
 
-      <div class="top-actions">
-        <div id="sync-status" class="sync-pill" title="Last GitHub sync">
-          <span class="pulse-dot"></span>
-          <span id="sync-label">Ready</span>
-        </div>
-        <button id="refresh-btn" class="icon-btn" title="Refresh live GitHub data (R)" aria-label="Refresh data">
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="overview">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-            <polyline points="21 3 21 9 15 9" />
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
+          <span>Dashboard</span>
         </button>
-        <button id="settings-btn" class="icon-btn" title="Settings & GitHub Token" aria-label="Open settings">
+        <button type="button" class="nav-item" data-view="repos">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span>GitHub Ops</span>
+        </button>
+        <button type="button" class="nav-item" data-view="shorts">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          <span>Shorts Studio</span>
+        </button>
+        <button type="button" class="nav-item" data-view="etf">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>ETF Analyzer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="workspace">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span>Focus &amp; Notes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-clock-card">
+          <div class="sidebar-time-row">
+            <span id="live-clock">00:00</span><span id="live-seconds" class="sec">:00</span>
+          </div>
+          <div id="live-date" class="sidebar-date">Loading...</div>
+        </div>
+        <button type="button" id="sidebar-settings-btn" class="sidebar-action-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
+          <span>Settings &amp; Token</span>
         </button>
       </div>
-    </header>
+    </aside>
 
-    <!-- Main Bento Grid -->
-    <main class="bento-grid">
-      <!-- 1. GitHub Actions & Repos -->
-      <section class="card card-repos" aria-labelledby="repos-title">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="accent-bar sky"></span>
-            <h2 id="repos-title">GitHub Ops &amp; Workflows</h2>
-          </div>
-          <span id="gh-owner-badge" class="muted-tag">@BharatB427</span>
-        </div>
-        <div id="repos-list" class="repos-grid">
-          <div class="skeleton-card">Loading repository telemetry...</div>
-        </div>
-      </section>
-
-      <!-- 2. Focus / Pomodoro Timer -->
-      <section class="card card-timer" aria-labelledby="timer-title">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="accent-bar emerald"></span>
-            <h2 id="timer-title">Focus Timer</h2>
-          </div>
-          <span id="pomodoro-count" class="muted-tag" title="Completed focus sessions today">0 sessions</span>
-        </div>
-
-        <div class="timer-modes" role="group" aria-label="Timer presets">
-          <button type="button" class="mode-btn active" data-minutes="25" data-mode="focus">Focus 25m</button>
-          <button type="button" class="mode-btn" data-minutes="5" data-mode="short">Break 5m</button>
-          <button type="button" class="mode-btn" data-minutes="15" data-mode="long">Long 15m</button>
-        </div>
-
-        <div class="timer-display-wrap">
-          <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="ring-bg" cx="60" cy="60" r="52" />
-            <circle id="timer-ring-progress" class="ring-fg" cx="60" cy="60" r="52" />
-          </svg>
-          <div class="timer-readout">
-            <div id="timer-clock" class="timer-clock">25:00</div>
-            <div id="timer-state-label" class="timer-state">READY</div>
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Material Top Navbar -->
+      <header class="navbar">
+        <div class="nav-left">
+          <button id="menu-toggle-btn" class="icon-btn mobile-only" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <div class="breadcrumb">
+              <span class="crumb-muted">Pages</span>
+              <span class="crumb-sep">/</span>
+              <span id="page-crumb">Dashboard</span>
+            </div>
+            <h1 id="page-heading" class="page-title">Good afternoon</h1>
           </div>
         </div>
 
-        <div class="timer-controls">
-          <button id="timer-toggle-btn" class="btn-primary">Start</button>
-          <button id="timer-reset-btn" class="btn-ghost">Reset</button>
-        </div>
-      </section>
-
-      <!-- 3. Quick Launcher -->
-      <section class="card card-launcher" aria-labelledby="launcher-title">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="accent-bar amber"></span>
-            <h2 id="launcher-title">Quick Launcher</h2>
-          </div>
-          <button id="add-link-btn" class="btn-mini" title="Add custom shortcut">+ Add</button>
-        </div>
-        <div id="launcher-grid" class="launcher-grid"></div>
-      </section>
-
-      <!-- 4. Shorts Studio Panel -->
-      <section class="card card-shorts" aria-labelledby="shorts-title">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="accent-bar violet"></span>
-            <h2 id="shorts-title">Shorts Studio</h2>
-          </div>
-          <div class="header-right-actions">
-            <button id="dispatch-shorts-btn" class="btn-mini hidden" title="Trigger daily_short.yml (requires PAT)">Run Workflow</button>
-            <a id="shorts-actions-link" href="https://github.com/BharatB427/viral-shorts-generator/actions" target="_blank" rel="noopener" class="link-subtle">Actions ↗</a>
-          </div>
-        </div>
-
-        <div id="shorts-kpis" class="kpi-strip">
-          <div class="kpi-box"><span class="kpi-val" id="shorts-total">—</span><span class="kpi-lbl">Tracked Videos</span></div>
-          <div class="kpi-box"><span class="kpi-val" id="shorts-topics">—</span><span class="kpi-lbl">Used Topics</span></div>
-          <div class="kpi-box"><span class="kpi-val" id="shorts-media">—</span><span class="kpi-lbl">Media Hashes</span></div>
-          <div class="kpi-box"><span class="kpi-val" id="shorts-affiliates">—</span><span class="kpi-lbl">Affiliate Links</span></div>
-        </div>
-
-        <div class="sub-block">
-          <div class="sub-label">Series Episode Counters</div>
-          <div id="series-chips" class="series-chips">
-            <span class="muted-note">Loading series...</span>
-          </div>
-        </div>
-
-        <div class="sub-block">
-          <div class="sub-label">Recent Produced Shorts</div>
-          <ul id="recent-shorts-list" class="compact-list">
-            <li class="muted-note">Loading history...</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- 5. ETF Analyzer Panel -->
-      <section class="card card-etf" aria-labelledby="etf-title">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="accent-bar cyan"></span>
-            <h2 id="etf-title">ETF Analyzer</h2>
-          </div>
-          <div class="header-right-actions">
-            <button id="dispatch-etf-btn" class="btn-mini hidden" title="Trigger daily-analysis.yml (requires PAT)">Run Analysis</button>
-            <a id="etf-actions-link" href="https://github.com/BharatB427/etf-analyzer/actions" target="_blank" rel="noopener" class="link-subtle">Reports ↗</a>
-          </div>
-        </div>
-
-        <div id="etf-summary-strip" class="kpi-strip kpi-3">
-          <div class="kpi-box"><span class="kpi-val" id="etf-positions-count">—</span><span class="kpi-lbl">Open Positions</span></div>
-          <div class="kpi-box"><span class="kpi-val" id="etf-total-value">—</span><span class="kpi-lbl">Invested Value</span></div>
-          <div class="kpi-box"><span class="kpi-val" id="etf-total-pnl">—</span><span class="kpi-lbl">Unrealized P&amp;L</span></div>
-        </div>
-
-        <div id="etf-portfolio-wrap" class="etf-table-wrap">
-          <p class="muted-note">Loading portfolio.json...</p>
-        </div>
-
-        <div id="etf-workflow-note" class="workflow-banner"></div>
-      </section>
-
-      <!-- 6. Scratchpad & Checklist -->
-      <section class="card card-notes" aria-labelledby="notes-title">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <span class="accent-bar rose"></span>
-            <h2 id="notes-title">Scratchpad &amp; Tasks</h2>
-          </div>
-          <div class="tab-switch" role="tablist">
-            <button type="button" class="tab-btn active" data-tab="tasks" role="tab" aria-selected="true">Tasks</button>
-            <button type="button" class="tab-btn" data-tab="pad" role="tab" aria-selected="false">Notes</button>
-          </div>
-        </div>
-
-        <div id="tab-tasks" class="tab-panel active">
-          <form id="task-form" class="task-form" autocomplete="off">
-            <input id="task-input" type="text" placeholder="Add quick task and press Enter..." aria-label="New task" />
-            <button type="submit" class="btn-mini">Add</button>
+        <div class="nav-right">
+          <form id="search-form" class="search-box" autocomplete="off">
+            <select id="search-engine-select" aria-label="Search engine">
+              <option value="google">Google</option>
+              <option value="github">GitHub</option>
+              <option value="youtube">YouTube</option>
+              <option value="perplexity">Perplexity</option>
+            </select>
+            <input id="search-input" type="text" placeholder="Search or press / ..." aria-label="Search query" />
           </form>
-          <ul id="task-list" class="task-list"></ul>
-          <div class="task-footer">
-            <span id="task-counter" class="muted-note">0 open</span>
-            <button id="clear-done-btn" type="button" class="link-btn">Clear completed</button>
+
+          <div id="sync-status" class="sync-pill" title="GitHub sync status">
+            <span class="pulse-dot"></span>
+            <span id="sync-label">Ready</span>
           </div>
+
+          <button id="refresh-btn" class="icon-btn" title="Refresh GitHub Data (R)" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+
+          <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW (Calm, airy Material Dashboard layout) -->
+      <section id="view-overview" class="view-section active">
+        <!-- 4 Material Stat Cards with Floating Gradient Icon Boxes -->
+        <div class="stat-row">
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon grad-dark">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </div>
+              <div class="stat-meta">
+                <span class="stat-label">Workflows Passing</span>
+                <strong id="kpi-workflows" class="stat-value">—</strong>
+              </div>
+            </div>
+            <hr class="card-divider" />
+            <div id="kpi-workflows-sub" class="stat-footer">Across monitored repos</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon grad-rose">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+              </div>
+              <div class="stat-meta">
+                <span class="stat-label">Tracked Shorts</span>
+                <strong id="kpi-shorts" class="stat-value">—</strong>
+              </div>
+            </div>
+            <hr class="card-divider" />
+            <div id="kpi-shorts-sub" class="stat-footer">Zero-reuse topic archive</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon grad-green">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+              </div>
+              <div class="stat-meta">
+                <span class="stat-label">ETF Positions</span>
+                <strong id="kpi-etf" class="stat-value">—</strong>
+              </div>
+            </div>
+            <hr class="card-divider" />
+            <div id="kpi-etf-sub" class="stat-footer">Daily 07:00 analysis</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon grad-blue">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div class="stat-meta">
+                <span class="stat-label">Open Tasks</span>
+                <strong id="kpi-tasks" class="stat-value">0</strong>
+              </div>
+            </div>
+            <hr class="card-divider" />
+            <div id="kpi-focus-sub" class="stat-footer">0 focus sessions today</div>
+          </article>
         </div>
 
-        <div id="tab-pad" class="tab-panel">
-          <textarea
-            id="scratchpad"
-            placeholder="Quick thoughts, YouTube hooks, affiliate tags, terminal snippets... (auto-saved locally)"
-            aria-label="Scratchpad notes"
-          ></textarea>
-          <div class="task-footer">
-            <span id="pad-status" class="muted-note">Saved locally</span>
-            <button id="copy-pad-btn" type="button" class="link-btn">Copy all</button>
-          </div>
+        <!-- Overview Two-Column Clean Row -->
+        <div class="overview-grid">
+          <!-- Projects Table Card (Material Dashboard style) -->
+          <article class="m-card span-7">
+            <div class="m-card-head">
+              <div>
+                <h2>Projects &amp; Actions Status</h2>
+                <p class="m-sub">Live workflow health &amp; latest commits</p>
+              </div>
+              <button type="button" class="btn-soft" data-jump="repos">View all</button>
+            </div>
+            <div class="table-wrap">
+              <table class="m-table">
+                <thead>
+                  <tr>
+                    <th>Repository</th>
+                    <th>Workflow</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-repos-tbody">
+                  <tr><td colspan="4" class="muted-cell">Syncing repositories...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Quick Launcher Card -->
+          <article class="m-card span-5">
+            <div class="m-card-head">
+              <div>
+                <h2>Quick Launcher</h2>
+                <p class="m-sub">Your pinned tools &amp; apps</p>
+              </div>
+              <button id="add-link-btn" type="button" class="btn-soft">+ Add</button>
+            </div>
+            <div id="launcher-grid" class="launcher-grid"></div>
+          </article>
         </div>
       </section>
-    </main>
+
+      <!-- VIEW 2: GITHUB OPS -->
+      <section id="view-repos" class="view-section">
+        <article class="m-card m-card-featured">
+          <div class="floating-header grad-blue">
+            <div>
+              <h2>GitHub Operations</h2>
+              <p>Workflow runs, latest commits, and repository links for <span id="gh-owner-label">@BharatB427</span></p>
+            </div>
+            <button type="button" class="btn-white-outline" id="repos-refresh-btn">Sync Now</button>
+          </div>
+          <div id="repos-cards-grid" class="repos-cards-grid"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 3: SHORTS STUDIO -->
+      <section id="view-shorts" class="view-section">
+        <div class="two-col-even">
+          <article class="m-card m-card-featured">
+            <div class="floating-header grad-rose">
+              <div>
+                <h2>Shorts Studio</h2>
+                <p>Series progression &amp; zero-reuse content metrics</p>
+              </div>
+              <div class="header-actions">
+                <button id="dispatch-shorts-btn" class="btn-white-outline hidden" type="button">Run Workflow</button>
+                <a id="shorts-actions-link" href="https://github.com/BharatB427/viral-shorts-generator/actions" target="_blank" rel="noopener" class="btn-white-outline">Actions ↗</a>
+              </div>
+            </div>
+
+            <div class="mini-kpi-grid">
+              <div class="mini-kpi"><span>Tracked Videos</span><strong id="shorts-total">—</strong></div>
+              <div class="mini-kpi"><span>Used Topics</span><strong id="shorts-topics">—</strong></div>
+              <div class="mini-kpi"><span>Media Hashes</span><strong id="shorts-media">—</strong></div>
+              <div class="mini-kpi"><span>Affiliate Links</span><strong id="shorts-affiliates">—</strong></div>
+            </div>
+
+            <div class="section-block">
+              <h3>Series Episode Counters</h3>
+              <div id="series-chips" class="series-chips"></div>
+            </div>
+          </article>
+
+          <article class="m-card">
+            <div class="m-card-head">
+              <div>
+                <h2>Recent Produced Shorts</h2>
+                <p class="m-sub">Latest entries from history_tracker.json</p>
+              </div>
+            </div>
+            <ul id="recent-shorts-list" class="clean-list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ETF ANALYZER -->
+      <section id="view-etf" class="view-section">
+        <article class="m-card m-card-featured">
+          <div class="floating-header grad-green">
+            <div>
+              <h2>ETF Analyzer</h2>
+              <p>Tracked portfolio positions &amp; daily analysis pipeline</p>
+            </div>
+            <div class="header-actions">
+              <button id="dispatch-etf-btn" class="btn-white-outline hidden" type="button">Run Analysis</button>
+              <a id="etf-actions-link" href="https://github.com/BharatB427/etf-analyzer/actions" target="_blank" rel="noopener" class="btn-white-outline">Reports ↗</a>
+            </div>
+          </div>
+
+          <div class="mini-kpi-grid mini-3">
+            <div class="mini-kpi"><span>Open Positions</span><strong id="etf-positions-count">—</strong></div>
+            <div class="mini-kpi"><span>Invested Value</span><strong id="etf-total-value">—</strong></div>
+            <div class="mini-kpi"><span>Unrealized P&amp;L</span><strong id="etf-total-pnl">—</strong></div>
+          </div>
+
+          <div id="etf-portfolio-wrap" class="table-wrap"></div>
+          <div id="etf-workflow-note" class="banner-note"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 5: FOCUS & NOTES -->
+      <section id="view-workspace" class="view-section">
+        <div class="two-col-even">
+          <!-- Focus Timer -->
+          <article class="m-card">
+            <div class="m-card-head">
+              <div>
+                <h2>Focus Timer</h2>
+                <p class="m-sub" id="pomodoro-count">0 sessions completed today</p>
+              </div>
+            </div>
+
+            <div class="timer-modes" role="group" aria-label="Timer presets">
+              <button type="button" class="mode-btn active" data-minutes="25" data-mode="focus">Focus 25m</button>
+              <button type="button" class="mode-btn" data-minutes="5" data-mode="short">Break 5m</button>
+              <button type="button" class="mode-btn" data-minutes="15" data-mode="long">Long 15m</button>
+            </div>
+
+            <div class="timer-display-wrap">
+              <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="52" />
+                <circle id="timer-ring-progress" class="ring-fg" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="timer-readout">
+                <div id="timer-clock" class="timer-clock">25:00</div>
+                <div id="timer-state-label" class="timer-state">READY</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button id="timer-toggle-btn" class="btn-grad grad-blue" type="button">Start</button>
+              <button id="timer-reset-btn" class="btn-soft" type="button">Reset</button>
+            </div>
+          </article>
+
+          <!-- Tasks & Scratchpad -->
+          <article class="m-card">
+            <div class="m-card-head">
+              <div>
+                <h2>Tasks &amp; Scratchpad</h2>
+                <p class="m-sub" id="task-counter">0 open tasks</p>
+              </div>
+              <div class="tab-switch" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="tasks" role="tab" aria-selected="true">Tasks</button>
+                <button type="button" class="tab-btn" data-tab="pad" role="tab" aria-selected="false">Notes</button>
+              </div>
+            </div>
+
+            <div id="tab-tasks" class="tab-panel active">
+              <form id="task-form" class="task-form" autocomplete="off">
+                <input id="task-input" type="text" placeholder="Add a task and press Enter..." aria-label="New task" />
+                <button type="submit" class="btn-grad grad-blue">Add</button>
+              </form>
+              <ul id="task-list" class="clean-list"></ul>
+              <div class="panel-footer">
+                <button id="clear-done-btn" type="button" class="link-btn">Clear completed</button>
+              </div>
+            </div>
+
+            <div id="tab-pad" class="tab-panel">
+              <textarea id="scratchpad" placeholder="Quick ideas, hooks, affiliate links, snippets..."></textarea>
+              <div class="panel-footer">
+                <span id="pad-status" class="m-sub">Saved locally</span>
+                <button id="copy-pad-btn" type="button" class="link-btn">Copy all</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
   </div>
 
   <!-- Settings Modal -->
   <dialog id="settings-modal" class="modal">
     <form method="dialog" class="modal-card" id="settings-form">
       <div class="modal-header">
-        <h3>Command Center Settings</h3>
+        <h3>Dashboard Settings</h3>
         <button type="button" id="close-settings-btn" class="icon-btn" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <label class="field">
-          <span>GitHub Username / Owner</span>
+          <span>GitHub Username</span>
           <input id="cfg-owner" type="text" placeholder="BharatB427" />
         </label>
         <label class="field">
@@ -240,18 +422,18 @@
           <input id="cfg-repos" type="text" placeholder="viral-shorts-generator, etf-analyzer, agent-tollbooth" />
         </label>
         <label class="field">
-          <span>GitHub Personal Access Token (optional, stored only in browser localStorage)</span>
+          <span>GitHub Personal Access Token (optional, localStorage only)</span>
           <input id="cfg-token" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off" />
-          <small>Raises GitHub API limit to 5,000/hr, accesses private repos, and enables 1-click Workflow Dispatch buttons.</small>
+          <small>Raises API limit to 5,000/hr, reads private repos, and unlocks 1-click Workflow Dispatch.</small>
         </label>
         <label class="field">
-          <span>Your Name (for greeting)</span>
+          <span>Display Name</span>
           <input id="cfg-name" type="text" placeholder="Bharat" />
         </label>
       </div>
       <div class="modal-footer">
-        <button type="button" id="reset-defaults-btn" class="btn-ghost">Reset Defaults</button>
-        <button type="submit" class="btn-primary">Save &amp; Sync</button>
+        <button type="button" id="reset-defaults-btn" class="btn-soft">Reset Defaults</button>
+        <button type="submit" class="btn-grad grad-blue">Save &amp; Sync</button>
       </div>
     </form>
   </dialog>
@@ -273,18 +455,17 @@
           <input id="link-url" type="url" placeholder="https://studio.youtube.com" required />
         </label>
         <label class="field">
-          <span>Tag / Badge (2-4 chars or emoji)</span>
+          <span>Badge (2-4 chars)</span>
           <input id="link-badge" type="text" maxlength="6" placeholder="YT" />
         </label>
       </div>
       <div class="modal-footer">
-        <button type="button" id="cancel-link-btn" class="btn-ghost">Cancel</button>
-        <button type="submit" class="btn-primary">Add Shortcut</button>
+        <button type="button" id="cancel-link-btn" class="btn-soft">Cancel</button>
+        <button type="submit" class="btn-grad grad-blue">Add Shortcut</button>
       </div>
     </form>
   </dialog>
 
-  <!-- Toast Container -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
